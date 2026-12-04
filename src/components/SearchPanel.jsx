@@ -197,58 +197,62 @@ export function SearchPanel({
   return (
     <section className="search-panel">
       <div className="search-box">
-        <RouteCombo
-          rootRef={routeComboRef}
-          id="routeno"
-          label="路線"
-          listId="route-suggestions"
-          listLabel="建議路線"
-          placeholder="請選擇路線"
-          value={query}
-          open={open}
-          suggestions={suggestions}
-          activeIndex={activeIndex}
-          onChange={onChange}
-          onFocus={() => setOpen(true)}
-          onKeyDown={onKeyDown}
-          onClose={() => setOpen(false)}
-          onSelect={submit}
-        />
-        <div className="secondary">
-          <div className="chip-field">
-            {secondary.map((route) => (
-              <span className="chip" key={route}>
-                {route}
-                <button
-                  type="button"
-                  aria-label={`移除 ${route}`}
-                  onClick={() => onSecondaryChange((current) => current.filter((item) => item !== route))}
-                >
-                  <FiX aria-hidden="true" />
-                </button>
-              </span>
-            ))}
-            <RouteCombo
-              rootRef={secondaryComboRef}
-              id="secondary-routes"
-              label="轉乘路線"
-              listId="secondary-suggestions"
-              listLabel="建議轉乘路線"
-              placeholder={secondary.length ? "" : "轉乘路線（可選）"}
-              value={secondaryQuery}
-              open={secondaryOpen}
-              suggestions={secondarySuggestions}
-              activeIndex={secondaryActive}
-              onChange={onSecondaryInput}
-              onFocus={() => setSecondaryOpen(true)}
-              onKeyDown={onSecondaryKeyDown}
-              onClose={() => setSecondaryOpen(false)}
-              onSelect={(route) => {
-                addSecondary([route]);
-                setSecondaryQuery("");
-                setSecondaryOpen(false);
-              }}
-            />
+        <div className="search-field">
+          <label htmlFor="routeno">主要路線</label>
+          <RouteCombo
+            rootRef={routeComboRef}
+            id="routeno"
+            listId="route-suggestions"
+            listLabel="建議路線"
+            placeholder="請選擇路線"
+            value={query}
+            open={open}
+            suggestions={suggestions}
+            activeIndex={activeIndex}
+            onChange={onChange}
+            onFocus={() => setOpen(true)}
+            onKeyDown={onKeyDown}
+            onClose={() => setOpen(false)}
+            onSelect={submit}
+          />
+        </div>
+        <div className="search-field">
+          <label htmlFor="secondary-routes">轉乘／轉乘自（可複選）</label>
+          <div className="secondary">
+            <div className="chip-field">
+              {secondary.map((route) => (
+                <span className="chip" key={route}>
+                  {route}
+                  <button
+                    type="button"
+                    aria-label={`移除 ${route}`}
+                    onClick={() => onSecondaryChange((current) => current.filter((item) => item !== route))}
+                  >
+                    <FiX aria-hidden="true" />
+                  </button>
+                </span>
+              ))}
+              <RouteCombo
+                rootRef={secondaryComboRef}
+                id="secondary-routes"
+                listId="secondary-suggestions"
+                listLabel="建議轉乘路線"
+                placeholder={secondary.length ? "" : "可選"}
+                value={secondaryQuery}
+                open={secondaryOpen}
+                suggestions={secondarySuggestions}
+                activeIndex={secondaryActive}
+                onChange={onSecondaryInput}
+                onFocus={() => setSecondaryOpen(true)}
+                onKeyDown={onSecondaryKeyDown}
+                onClose={() => setSecondaryOpen(false)}
+                onSelect={(route) => {
+                  addSecondary([route]);
+                  setSecondaryQuery("");
+                  setSecondaryOpen(false);
+                }}
+              />
+            </div>
           </div>
         </div>
         <div className="search-actions">

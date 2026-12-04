@@ -61,14 +61,25 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr auto;
   gap: 8px;
-  align-items: start;
+  align-items: end;
 }
 
-.search-box > .combo,
-.search-box > .secondary,
+.search-box > .search-field,
 .search-box > .search-actions {
   width: 100%;
   min-width: 0;
+}
+
+.search-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.search-field > label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .combo {

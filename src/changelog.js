@@ -1,6 +1,12 @@
 // Newest first. Add an entry for each website or server deployment.
 export const changelog = [
   {
+    date: "2026-12-05",
+    items: [
+      "搜尋欄新增標題：主要路線、轉乘／轉乘自（可複選）。",
+    ],
+  },
+  {
     date: "2026-11-25",
     items: [
       "網站可以安裝到主畫面(PWA)，以應用程式開啟。",

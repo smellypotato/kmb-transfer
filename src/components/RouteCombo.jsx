@@ -1,7 +1,6 @@
 export function RouteCombo({
   rootRef,
   id,
-  label,
   listId,
   listLabel,
   placeholder,
@@ -27,7 +26,6 @@ export function RouteCombo({
     >
       <input
         id={id}
-        aria-label={label}
         aria-autocomplete="list"
         aria-controls={listId}
         aria-expanded={open && suggestions.length > 0}
