@@ -24,3 +24,21 @@ export async function fetchTransfer(route, secondary = []) {
   for (const item of secondary) params.append("secondary", item);
   return getJson(`/functions/v1/kmb-transfer?${params}`);
 }
+
+export async function submitSurvey({ type, route, secondary, value }) {
+  const response = await fetch(`${supabaseUrl}/functions/v1/kmb-survey`, {
+    method: "POST",
+    headers: {
+      ...headers,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ type, route, secondary, value }),
+  });
+  if (!response.ok) {
+    throw new Error(`request failed: ${response.status}`);
+  }
+}
+
+export function recordSurvey(survey) {
+  submitSurvey(survey).catch(() => {});
+}

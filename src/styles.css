@@ -104,6 +104,7 @@ input:focus {
 
 .search-button,
 .share-button,
+.rate-button,
 .recent button,
 .combo button {
   font: inherit;
@@ -152,6 +153,51 @@ input:focus {
   cursor: default;
   color: #8b95a5;
   background: #f3f5f8;
+}
+
+.rate-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.rate-button {
+  width: 36px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #a3adbb;
+}
+
+.rate-button:hover {
+  background: #f3f5f8;
+  color: #5c6778;
+}
+
+.rate-button:disabled {
+  cursor: default;
+}
+
+.rate-button.good[aria-pressed="true"] {
+  background: #e8f6ee;
+  color: #1f7a4d;
+}
+
+.rate-button.bad[aria-pressed="true"] {
+  background: #f8ecec;
+  color: #9a3b3b;
+}
+
+.rate-error {
+  margin-left: 2px;
+  color: #8b95a5;
+  font-size: 0.75rem;
+  white-space: nowrap;
 }
 
 .secondary {
@@ -215,6 +261,7 @@ input:focus {
 .chip button svg,
 .search-button svg,
 .share-button svg,
+.rate-button svg,
 .recent span svg,
 .notes a svg {
   width: 1.05rem;
@@ -591,6 +638,10 @@ input:focus {
   .search-actions .search-button,
   .search-actions .share-button {
     flex: 1;
+  }
+
+  .search-actions .rate-buttons {
+    flex: 0 0 auto;
   }
 
   .search-button {

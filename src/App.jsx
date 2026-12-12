@@ -28,6 +28,7 @@ export default function App() {
         onSecondaryChange={search.setSecondary}
         searching={search.status === "loading"}
         recent={search.recent}
+        searched={search.searched}
         onSearch={search.search}
       />
       <TransferResults

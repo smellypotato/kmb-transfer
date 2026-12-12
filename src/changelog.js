@@ -1,6 +1,13 @@
 // Newest first. Add an entry for each website or server deployment.
 export const changelog = [
   {
+    date: "2026-12-13",
+    items: [
+      "搜尋完成後，搜尋列旁可以評價是次結果。",
+      "新增多項分析數據，協助改善工具。",
+    ],
+  },
+  {
     date: "2026-12-05",
     items: [
       "教學說明改為配合現有搜尋方式，並更新33轉38的例子。",

@@ -1,14 +1,41 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { fetchTransfer } from "../api.js";
+import { fetchTransfer, recordSurvey, submitSurvey } from "../api.js";
 import { normalizeToken } from "../lib/routes.js";
 import { readRecent } from "../lib/recentRoutes.js";
 import { ROUTE_PATTERN, readUrlSearch, writeUrlSearch } from "../lib/searchQuery.js";
 import { visibleSections } from "../lib/transfer.js";
 import { useRecentRoutes } from "./useRecentRoutes.js";
 
+const openedFromLink = new URLSearchParams(window.location.search).has("route");
+
 function openingSearch() {
-  if (new URLSearchParams(window.location.search).has("route")) return readUrlSearch();
+  if (openedFromLink) return readUrlSearch();
   return readRecent()[0] ?? null;
+}
+
+const FIRST_SEARCH_KEY = "kmb.firstSearch";
+let firstSearchInFlight = false;
+let linkSurveySent = false;
+
+function recordFirstSearch(route, secondary) {
+  if (firstSearchInFlight) return;
+  try {
+    if (localStorage.getItem(FIRST_SEARCH_KEY)) return;
+  } catch {
+    return;
+  }
+  firstSearchInFlight = true;
+  submitSurvey({ type: "device", value: "first_search", route, secondary })
+    .then(() => {
+      try {
+        localStorage.setItem(FIRST_SEARCH_KEY, "1");
+      } catch {
+        // The row is already stored. Leave the guard set for this page.
+      }
+    })
+    .catch(() => {
+      firstSearchInFlight = false;
+    });
 }
 
 function transferRoutesOf(route, filters) {
@@ -27,6 +54,7 @@ export function useTransferSearch() {
   const [openRows, setOpenRows] = useState({});
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
+  const [searched, setSearched] = useState(null);
   const request = useRef(0);
 
   const search = useCallback(
@@ -35,6 +63,7 @@ export function useTransferSearch() {
       const transferRoutes = transferRoutesOf(normalized, filters);
       setQuery(normalized);
       setSecondary(transferRoutes);
+      setSearched(null);
       if (!ROUTE_PATTERN.test(normalized)) {
         setResult(null);
         setOpenSectionId(null);
@@ -44,6 +73,7 @@ export function useTransferSearch() {
         return;
       }
 
+      recordFirstSearch(normalized, transferRoutes);
       writeUrlSearch(normalized, transferRoutes);
       const requestId = request.current + 1;
       request.current = requestId;
@@ -57,6 +87,7 @@ export function useTransferSearch() {
         if (request.current !== requestId) return;
         const hasRows = Boolean(data?.sections.some((section) => section.rows.length > 0));
         setResult(hasRows ? data : null);
+        setSearched({ id: requestId, route: normalized, secondary: transferRoutes });
         setStatus(hasRows ? "ready" : "empty");
         setMessage(hasRows ? "" : "沒有轉乘計劃");
         if (data) remember(normalized, transferRoutes);
@@ -71,7 +102,17 @@ export function useTransferSearch() {
   );
 
   useEffect(() => {
-    if (opening) search(opening.route, opening.secondary);
+    if (!opening) return;
+    if (openedFromLink && !linkSurveySent) {
+      linkSurveySent = true;
+      recordSurvey({
+        type: "search_type",
+        value: "link",
+        route: opening.route,
+        secondary: opening.secondary,
+      });
+    }
+    search(opening.route, opening.secondary);
   }, [opening, search]);
 
   const sections = useMemo(() => visibleSections(result), [result]);
@@ -104,5 +145,6 @@ export function useTransferSearch() {
     toggleRow,
     search,
     recent,
+    searched,
   };
 }

@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FiClock, FiSearch, FiShare2, FiX } from "react-icons/fi";
+import { recordSurvey } from "../api.js";
 import { recentLabel } from "../lib/recentRoutes.js";
 import { normalizeToken, suggestRoutes } from "../lib/routes.js";
 import { urlMatchesSearch } from "../lib/searchQuery.js";
 import { RouteCombo } from "./RouteCombo.jsx";
+import { SearchRating } from "./SearchRating.jsx";
 
 const SECONDARY_LIMIT = 20;
 
@@ -47,6 +49,7 @@ export function SearchPanel({
   onSecondaryChange,
   searching,
   recent,
+  searched,
   onSearch,
 }) {
   const [open, setOpen] = useState(false);
@@ -108,6 +111,7 @@ export function SearchPanel({
     const url = window.location.href;
     const copiedOk = await copyUrl(url);
     if (!copiedOk) return;
+    recordSurvey({ type: "share", value: "copy", route: query, secondary });
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
   }
@@ -274,6 +278,13 @@ export function SearchPanel({
             <FiShare2 aria-hidden="true" />
             {copied ? "已複製" : "分享"}
           </button>
+          {searched && (
+            <SearchRating
+              key={searched.id}
+              route={searched.route}
+              secondary={searched.secondary}
+            />
+          )}
         </div>
       </div>
       {routesError && <p className="status error">{routesError}</p>}
@@ -292,6 +303,12 @@ export function SearchPanel({
                 setSecondaryQuery("");
                 setSecondaryOpen(false);
                 setOpen(false);
+                recordSurvey({
+                  type: "search_type",
+                  value: "recent",
+                  route: entry.route,
+                  secondary: entry.secondary,
+                });
                 onSearch(entry.route, entry.secondary);
               }}
             >
