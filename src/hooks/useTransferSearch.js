@@ -6,10 +6,20 @@ import { ROUTE_PATTERN, readUrlSearch, writeUrlSearch } from "../lib/searchQuery
 import { visibleSections } from "../lib/transfer.js";
 import { useRecentRoutes } from "./useRecentRoutes.js";
 
-const openedFromLink = new URLSearchParams(window.location.search).has("route");
+const urlHasRoute = new URLSearchParams(window.location.search).has("route");
+
+function freshNavigation() {
+  const entry = performance.getEntriesByType("navigation")[0];
+  if (entry && typeof entry.type === "string") return entry.type === "navigate";
+  return performance.navigation?.type === 0;
+}
+
+// The address keeps the route after a search. A reload or restored tab still
+// searches that route, but only a fresh navigation counts as a shared link.
+const openedFromLink = urlHasRoute && freshNavigation();
 
 function openingSearch() {
-  if (openedFromLink) return readUrlSearch();
+  if (urlHasRoute) return readUrlSearch();
   return readRecent()[0] ?? null;
 }
 
